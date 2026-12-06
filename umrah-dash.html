@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم صفحة العمرة</title>
+<style>
+:root{--bg:#0f1115;--c:#181b22;--c2:#20242d;--b:#2d333f;--t:#f1ece0;--m:#9aa1ad;--g:#d4a94a;--ok:#4fbf7f;--bad:#e5645a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 "Segoe UI",Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:var(--c2);border:1px solid var(--b);border-radius:10px;padding:9px 11px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--g)}
+textarea{resize:vertical;min-height:70px}
+label{display:block;font-size:.8rem;color:var(--m);margin:10px 0 4px}
+.btn{background:var(--g);color:#1a1405;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
+.btn.s{background:var(--c2);color:var(--t);border:1px solid var(--b);font-weight:500;padding:6px 12px}
+.btn.d{background:transparent;color:var(--bad);border:1px solid var(--b);padding:6px 10px}
+.btn:disabled{opacity:.5;cursor:wait}
+#login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
+#login h1{font-size:1.2rem}
+header.top{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--b);display:flex;gap:10px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+header.top h1{font-size:1rem;margin:0;flex:1;min-width:140px}
+header.top input{width:170px}
+#st{font-size:.8rem;color:var(--m)}
+#st.ok{color:var(--ok)}#st.er{color:var(--bad)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16px;max-width:1280px;margin:0 auto}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}#pv{display:none}#pv.show{display:block;position:fixed;inset:60px 0 0 0;z-index:9;background:var(--bg);padding:10px}}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:1rem;margin:0 0 4px;color:var(--g)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:560px){.g2{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;align-items:flex-start;margin-top:8px}.row>.f{flex:1;min-width:0}
+.item{background:var(--c2);border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin-top:8px}
+.ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ph .p{position:relative;width:96px;height:72px;border-radius:8px;background:#000 center/cover;border:1px solid var(--b)}
+.ph .p button{position:absolute;top:2px;left:2px;background:rgba(0,0,0,.7);border:0;color:#fff;border-radius:6px;cursor:pointer;width:22px;height:22px;line-height:20px}
+.ph .add{width:96px;height:72px;border:1px dashed var(--b);border-radius:8px;display:grid;place-items:center;color:var(--m);cursor:pointer;font-size:.8rem;text-align:center}
+.hint{font-size:.75rem;color:var(--m)}
+#pv{position:sticky;top:64px;align-self:start}
+#pv iframe{width:100%;height:calc(100vh - 150px);min-height:480px;border:1px solid var(--b);border-radius:14px;background:#000}
+.hist .it{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--b);font-size:.85rem}
+.sw{display:flex;gap:8px;align-items:center}.sw input{width:auto}
+#pvBtn{display:none}@media(max-width:980px){#pvBtn{display:inline-block}}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>لوحة تحكم صفحة العمرة</h1>
+  <input id="code" type="password" placeholder="كود الإدارة" autocomplete="current-password">
+  <p id="lerr" class="hint" style="color:var(--bad)"></p>
+  <button class="btn" id="go" style="width:100%">دخول</button>
+</div>
+
+<div id="app" hidden>
+<header class="top">
+  <h1>لوحة صفحة العمرة</h1>
+  <span id="st"></span>
+  <input id="label" placeholder="اسم هالنسخة (مثلاً: رحلة آذار)" maxlength="60">
+  <button class="btn s" id="pvBtn">معاينة</button>
+  <button class="btn" id="save">حفظ ونشر</button>
+</header>
+<div class="wrap">
+<main>
+  <div class="card"><h2>التواصل</h2>
+    <div class="g2">
+      <div><label>رقم الواتساب (بدون + مع رمز الدولة)</label><input data-p="contact.wa" inputmode="numeric" placeholder="963967556616"></div>
+      <div><label>رقم الاتصال</label><input data-p="contact.tel" inputmode="tel" dir="ltr" placeholder="+963967556616"></div>
+    </div>
+  </div>
+
+  <div class="card"><h2>الرحلة</h2>
+    <div class="g2">
+      <div><label>موعد الانطلاق</label><input type="datetime-local" data-p="trip.depart"></div>
+      <div><label>آخر موعد للتسجيل</label><input type="datetime-local" data-p="trip.deadline"></div>
+      <div><label>عدد الليالي</label><input type="number" min="1" max="60" data-p="trip.nights" data-num="1"></div>
+      <div><label>رقم الموافقة (اتركه فاضي لإخفائه)</label><input data-p="trip.approval"></div>
+      <div><label>النص الصغير بالأعلى</label><input data-p="trip.tag" dir="ltr"></div>
+      <div><label>التذكرة: من ← إلى</label><div class="row" style="margin:0"><input data-p="trip.from" dir="ltr"><input data-p="trip.to" dir="ltr"></div></div>
+    </div>
+    <label>حالة التسجيل</label>
+    <select data-p="reg.mode">
+      <option value="open">مفتوح دائماً</option>
+      <option value="auto">يُغلق تلقائياً بعد آخر موعد للتسجيل</option>
+      <option value="closed">مغلق (يخفي النموذج)</option>
+    </select>
+    <label>رسالة الإغلاق</label><input data-p="reg.closedMsg">
+  </div>
+
+  <div class="card" id="hk"><h2>فندق مكة المكرمة</h2></div>
+  <div class="card" id="hm"><h2>فندق المدينة المنورة</h2></div>
+
+  <div class="card"><h2>الأسعار (للشخص)</h2><div id="prices"></div><button class="btn s" id="addPrice" style="margin-top:8px">+ نوع غرفة</button></div>
+  <div class="card"><h2>الأسعار تشمل</h2><div id="incl"></div><button class="btn s" id="addIncl" style="margin-top:8px">+ بند</button></div>
+  <div class="card"><h2>الأسئلة الشائعة</h2><div id="faq"></div><button class="btn s" id="addFaq" style="margin-top:8px">+ سؤال</button></div>
+
+  <div class="card hist"><h2>النسخ السابقة</h2><div class="hint">كل حفظ بيسجّل نسخة. الاسترجاع بينشر النسخة القديمة فوراً (بيفيدك لرحلة جديدة بنفس البيانات).</div><div id="hist"></div></div>
+  <p class="hint">ملاحظة: عنوان الصفحة ووصف المشاركة (og) ثابتين بالملف ولا يتغيروا من هون. التغييرات بتظهر للزوار خلال دقائق.</p>
+</main>
+<aside id="pv"><iframe id="fr" src="umrah.html?preview=1" title="معاينة"></iframe></aside>
+</div>
+</div>
+
+<script src="js/umrah/trip-core.js"></script>
+<script>
+(function(){
+var API=TRIP.API,$=function(i){return document.getElementById(i)},CODE='',cfg=null;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function call(a,o){o=o||{};o.action=a;o.code=CODE;return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function st(t,c){var e=$('st');e.textContent=t;e.className=c||''}
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function getP(o,p){return p.split('.').reduce(function(a,k){return a&&a[k]},o)}
+function setP(o,p,v){var k=p.split('.'),l=k.pop();k.reduce(function(a,x){return a[x]},o)[l]=v}
+function toLocal(s){return (s||'').slice(0,16)}
+
+/* ---- رسم الأقسام الديناميكية ---- */
+var preT;function preview(){clearTimeout(preT);preT=setTimeout(function(){try{$('fr').contentWindow.postMessage({tripCfg:cfg},location.origin)}catch(e){}},250)}
+function photos(box,list,max,onchange){
+  box.innerHTML='';
+  list.forEach(function(u,i){var d=document.createElement('div');d.className='p';d.style.backgroundImage='url("'+u+'")';var b=document.createElement('button');b.textContent='×';b.onclick=function(){list.splice(i,1);onchange()};d.appendChild(b);box.appendChild(d)});
+  if(list.length<max){var a=document.createElement('label');a.className='add';a.style.margin=0;a.innerHTML='+ صورة<input type="file" accept="image/*" multiple hidden>';
+    a.querySelector('input').onchange=function(e){up([].slice.call(e.target.files),list,max,onchange)};box.appendChild(a)}
+}
+function compress(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){var s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.readAsDataURL(b)},'image/jpeg',.82)};im.onerror=function(){rej(new Error('صورة غير صالحة'))};im.src=u})}
+async function up(files,list,max,onchange){
+  for(var f of files){ if(list.length>=max)break;
+    st('جاري رفع الصورة…');
+    try{var b64=await compress(f),r=await call('trip_img',{mime:'image/jpeg',data:b64});
+      if(!r.ok)throw new Error(r.error||'فشل الرفع');list.push(r.url);onchange()}
+    catch(e){st(e.message,'er');return}
+  } st('تم الرفع، لا تنسى "حفظ ونشر"','ok')
+}
+function hotel(box,k,h){
+  var id='h'+k;
+  box.insertAdjacentHTML('beforeend','<div class="g2"><div><label>المدينة</label><input data-h="city"></div><div><label>اسم الفندق</label><input data-h="name"></div><div><label>عدد الليالي</label><input type="number" min="0" data-h="nights" data-num="1"></div><div><label>صفوف الشارة (سطر لكل شارة)</label><textarea data-h="chips" data-lines="1" style="min-height:60px"></textarea></div><div><label>المسافة (رقم أو كلمة مثل: خطوات)</label><input data-h="distBig"></div><div><label>الوحدة (م / عن الحرم)</label><input data-h="distSmall"></div><div><label>طول الشريط % (0–100)</label><input type="number" min="0" max="100" data-h="barPct" data-num="1"></div><div><label>وصف المشي</label><input data-h="walk"></div></div><label>الصور (حتى 8، تُضغط تلقائياً)</label><div class="ph" id="ph_'+k+'"></div>');
+  box.querySelectorAll('[data-h]').forEach(function(el){var p=el.dataset.h,v=h[p];el.value=el.dataset.lines?(v||[]).join('\n'):(v==null?'':v);
+    el.oninput=function(){h[p]=el.dataset.lines?el.value.split('\n').map(function(x){return x.trim()}).filter(Boolean):el.dataset.num?+el.value:el.value;preview()}});
+  var draw=function(){photos($('ph_'+k),h.photos,8,function(){draw();preview()})};draw();
+}
+function rows(boxId,list,fields,addBtn,blank,minOne){
+  var box=$(boxId);
+  function draw(){box.innerHTML='';list.forEach(function(it,i){var d=document.createElement('div');d.className='item';
+    d.innerHTML=fields.map(function(f){return f.t==='area'?'<label>'+f.l+'</label><textarea data-f="'+f.k+'" style="min-height:56px"></textarea>':f.t==='chk'?'<label class="sw"><input type="checkbox" data-f="'+f.k+'"> '+f.l+'</label>':'<label>'+f.l+'</label><input data-f="'+f.k+'"'+(f.t==='num'?' type="number" min="0"':'')+'>'}).join('')+'<div class="row"><button class="btn d" data-x="del">حذف</button><button class="btn s" data-x="up">↑</button><button class="btn s" data-x="dn">↓</button></div>';
+    d.querySelectorAll('[data-f]').forEach(function(el){var k=el.dataset.f;if(el.type==='checkbox'){el.checked=!!it[k];el.onchange=function(){list.forEach(function(x){x[k]=false});it[k]=el.checked;draw();preview()}}else{el.value=it[k]==null?'':it[k];el.oninput=function(){it[k]=el.type==='number'?+el.value:el.value;preview()}}});
+    d.querySelector('[data-x=del]').onclick=function(){list.splice(i,1);draw();preview()};
+    d.querySelector('[data-x=up]').onclick=function(){if(i>0){list.splice(i-1,0,list.splice(i,1)[0]);draw();preview()}};
+    d.querySelector('[data-x=dn]').onclick=function(){if(i<list.length-1){list.splice(i+1,0,list.splice(i,1)[0]);draw();preview()}};
+    box.appendChild(d)})}
+  $(addBtn).onclick=function(){list.push(JSON.parse(JSON.stringify(blank)));draw();preview()};draw();
+}
+function build(){
+  document.querySelectorAll('[data-p]').forEach(function(el){var v=getP(cfg,el.dataset.p);el.value=el.type==='datetime-local'?toLocal(v):(v==null?'':v);
+    el.oninput=el.onchange=function(){var x=el.value;if(el.dataset.num)x=+x;setP(cfg,el.dataset.p,x);preview()}});
+  $('hk').innerHTML='<h2>فندق مكة المكرمة</h2>';$('hm').innerHTML='<h2>فندق المدينة المنورة</h2>';
+  hotel($('hk'),'mk',cfg.hotels.mk);hotel($('hm'),'md',cfg.hotels.md);
+  rows('prices',cfg.prices,[{k:'name',l:'اسم الغرفة'},{k:'price',l:'السعر $',t:'num'},{k:'feat',l:'مميّز (الأكثر طلباً)',t:'chk'}],'addPrice',{name:'',price:0,feat:false});
+  rows('incl',cfg.includes,[{k:'t',l:'العنوان'},{k:'d',l:'الوصف'}],'addIncl',{t:'',d:''});
+  rows('faq',cfg.faq,[{k:'q',l:'السؤال'},{k:'a',l:'الجواب',t:'area'}],'addFaq',{q:'',a:''});
+  preview();
+}
+function hist(h){var b=$('hist');b.innerHTML=(h||[]).map(function(x){return '<div class="it"><span>'+esc(x.time)+' · '+esc(x.by)+(x.label?' · <b>'+esc(x.label)+'</b>':'')+'</span><button class="btn s" data-i="'+x.i+'">استرجاع</button></div>'}).join('')||'<p class="hint">لا يوجد نسخ بعد.</p>';
+  b.querySelectorAll('button').forEach(function(bt){bt.onclick=async function(){if(!confirm('نسترجع هالنسخة وننشرها للزوار؟'))return;st('جاري الاسترجاع…');var r=await call('trip_restore',{i:+bt.dataset.i});if(!r.ok)return st(r.error||'فشل','er');cfg=TRIP.merge(TRIP.defaults,r.cfg);build();load(true);st('تم الاسترجاع ونُشر ✅','ok')}})
+}
+async function load(histOnly){
+  var r=await call('trip_admin');
+  if(!r.ok){throw new Error(r.error||'الكود غير صحيح')}
+  if(!histOnly){cfg=TRIP.merge(TRIP.defaults,r.cfg);build()}hist(r.hist)
+}
+$('save').onclick=async function(){
+  var b=$('save');b.disabled=true;st('جاري الحفظ…');
+  try{var r=await call('trip_save',{cfg:cfg,label:$('label').value});
+    if(!r.ok)throw new Error(r.error||'فشل الحفظ');
+    cfg=TRIP.merge(TRIP.defaults,r.cfg);build();$('label').value='';await load(true);st('تم الحفظ والنشر ✅','ok')}
+  catch(e){st(e.message,'er')}b.disabled=false;
+};
+$('pvBtn').onclick=function(){$('pv').classList.toggle('show');preview()};
+addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.tripReady)preview()});
+$('fr').addEventListener('load',preview);
+async function enter(c){CODE=c;$('lerr').textContent='';try{await load();ls('ix_dash_code',c);$('login').hidden=true;$('app').hidden=false}catch(e){ls('ix_dash_code',null);$('login').hidden=false;$('lerr').textContent=e.message}}
+$('go').onclick=function(){enter($('code').value.trim())};
+$('code').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+var sv=ls('ix_dash_code');if(sv)enter(sv);
+})();
+</script>
+</body>
+</html>
