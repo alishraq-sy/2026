@@ -1,10 +1,12 @@
-const CACHE_NAME = 'ishraq-cache-v58';
+const CACHE_NAME = 'ishraq-cache-v59';
 const assetsToCache = [
   './',
   './index.html',
   './umrah-login.html',
   './umrah.html',
   './umrah-dash.html',
+  './ummrah.html',
+  './ummrah-dash.html',
   './js/umrah/trip-core.js',
   './quran.html',
   './surah-reader.html',

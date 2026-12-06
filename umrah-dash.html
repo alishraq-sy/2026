@@ -95,6 +95,12 @@ header.top input{width:170px}
   <div class="card"><h2>الأسعار تشمل</h2><div id="incl"></div><button class="btn s" id="addIncl" style="margin-top:8px">+ بند</button></div>
   <div class="card"><h2>الأسئلة الشائعة</h2><div id="faq"></div><button class="btn s" id="addFaq" style="margin-top:8px">+ سؤال</button></div>
 
+  <div class="card"><h2>صفحة المسوّق (ummrah)</h2>
+    <div class="hint">نفس صفحة العمرة بس بأرقام المسوّق. المسوّق بيدخل من <b>ummrah-dash.html</b> بكود خاص بيعدّل منو أرقامه بس.</div>
+    <label>كود المسوّق (6 أحرف أو أكثر، اتركه فاضي لتعطيل الدخول)</label>
+    <div class="row"><div class="f"><input id="mkCode" dir="ltr"></div><button class="btn s" id="mkSet">تعيين</button></div>
+  </div>
+
   <div class="card hist"><h2>النسخ السابقة</h2><div class="hint">كل حفظ بيسجّل نسخة. الاسترجاع بينشر النسخة القديمة فوراً (بيفيدك لرحلة جديدة بنفس البيانات).</div><div id="hist"></div></div>
   <p class="hint">ملاحظة: عنوان الصفحة ووصف المشاركة (og) ثابتين بالملف ولا يتغيروا من هون. التغييرات بتظهر للزوار خلال دقائق.</p>
 </main>
@@ -181,11 +187,13 @@ $('save').onclick=async function(){
     cfg=TRIP.merge(TRIP.defaults,r.cfg);build();$('label').value='';await load(true);st('تم الحفظ والنشر ✅','ok')}
   catch(e){st(e.message,'er')}b.disabled=false;
 };
+$('mkSet').onclick=async function(){st('جاري الحفظ…');var r=await call('mkt_setcode',{newCode:$('mkCode').value.trim()});if(!r.ok)return st(r.error||'فشل','er');st(r.code?'تم تعيين كود المسوّق ✅':'تم تعطيل دخول المسوّق','ok')};
+async function mkInfo(){try{var r=await call('mkt_info');if(r.ok)$('mkCode').value=r.code||''}catch(e){}}
 $('pvClose').onclick=function(){$('pv').classList.remove('show')};
 $('pvBtn').onclick=function(){$('pv').classList.toggle('show');preview()};
 addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.tripReady)preview()});
 $('fr').addEventListener('load',preview);
-async function enter(c){CODE=c;$('lerr').textContent='';try{await load();ls('ix_dash_code',c);$('login').hidden=true;$('app').hidden=false}catch(e){ls('ix_dash_code',null);$('login').hidden=false;$('lerr').textContent=e.message}}
+async function enter(c){CODE=c;$('lerr').textContent='';try{await load();ls('ix_dash_code',c);$('login').hidden=true;$('app').hidden=false;mkInfo()}catch(e){ls('ix_dash_code',null);$('login').hidden=false;$('lerr').textContent=e.message}}
 $('go').onclick=function(){enter($('code').value.trim())};
 $('code').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
 var sv=ls('ix_dash_code');if(sv)enter(sv);

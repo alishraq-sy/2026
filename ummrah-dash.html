@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة المسوّق</title>
+<style>
+:root{--bg:#0f1115;--c:#181b22;--c2:#20242d;--b:#2d333f;--t:#f1ece0;--m:#9aa1ad;--g:#d4a94a;--ok:#4fbf7f;--bad:#e5645a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 "Segoe UI",Tahoma,Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+input{width:100%;background:var(--c2);border:1px solid var(--b);border-radius:10px;padding:10px 12px;outline:none}
+input:focus{border-color:var(--g)}
+label{display:block;font-size:.8rem;color:var(--m);margin:12px 0 4px}
+.btn{background:var(--g);color:#1a1405;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer}
+.btn.s{background:var(--c2);color:var(--t);border:1px solid var(--b);font-weight:500;padding:7px 12px}
+.btn:disabled{opacity:.5}
+#login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
+#login h1{font-size:1.2rem}
+header.top{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.95);border-bottom:1px solid var(--b);display:flex;gap:10px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+header.top h1{font-size:1rem;margin:0;flex:1}
+#st{font-size:.8rem;color:var(--m)}#st.ok{color:var(--ok)}#st.er{color:var(--bad)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16px;max-width:1100px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}#pv{display:none}#pv.show{display:block;position:fixed;inset:60px 0 0 0;z-index:9;background:var(--bg);padding:10px}}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:1rem;margin:0 0 4px;color:var(--g)}
+.hint{font-size:.78rem;color:var(--m)}
+#pv{position:sticky;top:64px;align-self:start}
+#pv iframe{width:100%;height:calc(100vh - 150px);min-height:480px;border:1px solid var(--b);border-radius:14px;background:#000}
+#pvClose,#pvBtn{display:none}
+@media(max-width:900px){#pvBtn{display:inline-block}#pvClose{display:block;width:100%;margin-bottom:8px}#pv iframe{height:calc(100vh - 140px)}}
+.lnk{direction:ltr;text-align:left;word-break:break-all;color:var(--g)}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>لوحة المسوّق</h1>
+  <input id="code" type="password" placeholder="كود المسوّق" autocomplete="current-password">
+  <p id="lerr" class="hint" style="color:var(--bad)"></p>
+  <button class="btn" id="go" style="width:100%">دخول</button>
+</div>
+<div id="app" hidden>
+<header class="top">
+  <h1>لوحة المسوّق</h1><span id="st"></span>
+  <button class="btn s" id="pvBtn">معاينة</button>
+  <button class="btn" id="save">حفظ</button>
+</header>
+<div class="wrap">
+<main>
+  <div class="card"><h2>معلومات التواصل</h2>
+    <div class="hint">هالأرقام هي يلي بتظهر بصفحتك (أزرار واتساب والاتصال ونموذج الحجز). باقي محتوى الصفحة (الفنادق والأسعار...) بتديرو الحملة.</div>
+    <label>الاسم (للتوثيق فقط، ما بيظهر للزوار)</label><input id="name" maxlength="60">
+    <label>رقم الواتساب (مع رمز الدولة، بدون + أو مسافات)</label><input id="wa" inputmode="numeric" dir="ltr" placeholder="963912345678">
+    <label>رقم الاتصال</label><input id="tel" inputmode="tel" dir="ltr" placeholder="+963912345678">
+  </div>
+  <div class="card"><h2>رابط صفحتك</h2><div class="lnk" id="lnk"></div>
+    <button class="btn s" id="cp" style="margin-top:8px">نسخ الرابط</button></div>
+  <p class="hint">التغييرات بتظهر للزوار خلال دقائق.</p>
+</main>
+<aside id="pv"><button class="btn" id="pvClose" type="button">إغلاق المعاينة ✕</button><iframe id="fr" src="ummrah.html?preview=1" title="معاينة"></iframe></aside>
+</div>
+</div>
+<script src="js/umrah/trip-core.js"></script>
+<script>
+(function(){
+var API=TRIP.API,$=function(i){return document.getElementById(i)},CODE='',main=null;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function call(a,o){o=o||{};o.action=a;o.code=CODE;return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function st(t,c){$('st').textContent=t;$('st').className=c||''}
+var pt;function preview(){clearTimeout(pt);pt=setTimeout(function(){try{$('fr').contentWindow.postMessage({tripCfg:main||{},mk:{wa:$('wa').value.replace(/\D/g,''),tel:$('tel').value?'+'+$('tel').value.replace(/\D/g,''):''}},location.origin)}catch(e){}},250)}
+['wa','tel'].forEach(function(i){$(i).oninput=preview});
+$('lnk').textContent=location.origin+'/ummrah.html';
+$('cp').onclick=function(){try{navigator.clipboard.writeText($('lnk').textContent);st('تم نسخ الرابط','ok')}catch(e){}};
+$('save').onclick=async function(){
+  var b=$('save');b.disabled=true;st('جاري الحفظ…');
+  try{var r=await call('mkt_save',{name:$('name').value,wa:$('wa').value,tel:$('tel').value});if(!r.ok)throw new Error(r.error||'فشل الحفظ');st('تم الحفظ ✅','ok')}catch(e){st(e.message,'er')}
+  b.disabled=false};
+$('pvClose').onclick=function(){$('pv').classList.remove('show')};
+$('pvBtn').onclick=function(){$('pv').classList.toggle('show');preview()};
+addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.tripReady)preview()});
+$('fr').addEventListener('load',preview);
+async function enter(c){CODE=c;$('lerr').textContent='';
+  try{var r=await call('mkt_admin');if(!r.ok)throw new Error(r.error||'الكود غير صحيح');
+    var g=await fetch(API,{method:'POST',body:JSON.stringify({action:'mkt_get'})}).then(function(x){return x.json()});main=g&&g.cfg;
+    $('name').value=r.mk.name||'';$('wa').value=r.mk.wa||'';$('tel').value=r.mk.tel||'';
+    ls('ix_mkt_code',c);$('login').hidden=true;$('app').hidden=false;preview()}
+  catch(e){ls('ix_mkt_code',null);$('login').hidden=false;$('lerr').textContent=e.message}}
+$('go').onclick=function(){enter($('code').value.trim())};
+$('code').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+var sv=ls('ix_mkt_code');if(sv)enter(sv);
+})();
+</script>
+</body>
+</html>
