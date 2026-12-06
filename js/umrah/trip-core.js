@@ -1,0 +1,119 @@
+/* إعدادات صفحة umrah.html: القيم الافتراضية + رسم الأقسام + جلب الإعدادات من لوحة umrah-dash.html
+   - إذا تعذّر الاتصال تبقى الصفحة كما هي (القيم الافتراضية = المكتوب أصلًا في الصفحة).
+   - كاش محلي لآخر نسخة، فتظهر فورًا ثم تتحدث من السيرفر. */
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbxBSrv8Rwlre9Vy3LQguKKwsOfpFSKYPpKd5HYlyoSJwijtF6cyGFm2nGnbva7bcceKLg/exec';
+  var LS = 'ix_trip_cfg_v1';
+  var H0 = { city: '', name: '', nights: 0, chips: [], distBig: '', distSmall: '', barPct: 50, walk: '', photos: [] };
+  var DEFAULTS = {
+    contact: { wa: '', tel: '' },
+    trip: { tag: '', depart: '', deadline: '', nights: 0, approval: '', from: '', to: '' },
+    reg: { mode: 'open', closedMsg: 'التسجيل مغلق حاليًا.' },
+    sup: { pre: '', first: '', last: '', text: '', photo: '' },
+    hotels: { mk: Object.assign({}, H0, { city: 'مكة المكرمة' }), md: Object.assign({}, H0, { city: 'المدينة المنورة' }) },
+    prices: [], includes: [], faq: []
+  };
+  var MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+  function merge(base, over) { // الأعمدة غير الموجودة في over تبقى من الافتراضي؛ والمصفوفات تُستبدل كاملة
+    if (over === undefined || over === null) return clone(base);
+    if (Array.isArray(base) || typeof base !== 'object') return typeof over === typeof base || Array.isArray(base) === Array.isArray(over) ? clone(over) : clone(base);
+    var o = {}; Object.keys(base).forEach(function (k) { o[k] = merge(base[k], over[k]); }); return o;
+  }
+  function parts(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(iso || ''); return m ? { y: +m[1], mo: +m[2], d: +m[3] } : null; }
+  function label(iso) { var p = parts(iso); return p ? p.d + ' ' + MONTHS[p.mo - 1] : ''; }
+  function slash(iso) { var p = parts(iso); return p ? ('0' + p.d).slice(-2) + '/' + ('0' + p.mo).slice(-2) : ''; }
+  function nights(n) { n = +n || 0; return n === 1 ? 'ليلة واحدة' : n === 2 ? 'ليلتين' : n >= 3 && n <= 10 ? n + ' ليالي' : n + ' ليلة'; }
+  function stamp(iso) { var t = new Date(iso).getTime(); return isFinite(t) ? t : 0; }
+
+  var T = { defaults: DEFAULTS, cfg: clone(DEFAULTS), dep: stamp(DEFAULTS.trip.depart), dl: stamp(DEFAULTS.trip.deadline), live: false, label: label, slash: slash, nights: nights, merge: merge, API: API };
+  T.imgs = function () { return { mk: T.cfg.hotels.mk.photos || [], md: T.cfg.hotels.md.photos || [] }; };
+  T.dep = stamp(DEFAULTS.trip.depart); T.dl = stamp(DEFAULTS.trip.deadline);
+
+  /* ===== القوالب ===== */
+  function hotelCard(k, h) {
+    var meta = [h.city, h.nights ? nights(h.nights) : ''].filter(Boolean).join(' · ');
+    return '<div class="h rv">' + (h.photos && h.photos.length ? '<div class="gal" data-k="' + k + '"></div>' : '') + '<div class="hb">' + (meta ? '<div class="c">' + esc(meta) + '</div>' : '') + '<h3>' + esc(h.name) + '</h3>' +
+      ((h.chips || []).length ? '<div class="chips">' + h.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' : '') + '</div></div>';
+  }
+  function cmpRow(h) {
+    var num = /^[\d.,]+$/.test(String(h.distBig).trim());
+    var n = !h.distBig ? '' : num ? '<div class="n">' + esc(h.distBig) + '<small>' + esc(h.distSmall) + '</small></div>'
+      : '<div class="n" style="font-size:clamp(2.6rem,11vw,4.2rem)">' + esc(h.distBig) + '<small style="display:block;margin:6px 0 0">' + esc(h.distSmall) + '</small></div>';
+    return '<div class="row rv" style="--w: ' + (+h.barPct || 0) + '%"><p>' + esc([h.city, h.name].filter(Boolean).join(' · ')) + '</p>' + n + '<div class="bar"><i></i></div><p>' + esc(h.walk) + '</p></div>';
+  }
+  function ticket(p, c) {
+    var route = [c.trip.from, c.trip.to].filter(Boolean).join(' → '), d = slash(c.trip.depart);
+    return '<div class="t' + (p.feat ? ' f' : '') + ' rv">' + (route || d ? '<div class="tp"><span>' + esc(route) + '</span><span>' + esc(d) + '</span></div>' : '') + '<h3>' + esc(p.name) + '</h3><div class="pr">$<span data-n="' + (+p.price || 0) + '">0</span></div><small>للشخص' + (c.trip.nights ? ' · ' + esc(nights(c.trip.nights)) : '') + '</small></div>';
+  }
+  function incl(it, i) { return '<div class="li rv"><span class="d">' + ('0' + (i + 1)).slice(-2) + '</span><div><b>' + esc(it.t) + '</b>' + (it.d ? '<p>' + esc(it.d) + '</p>' : '') + '</div></div>'; }
+  function faqItem(f, i) { return '<div class="fq-i"><button class="fq-q" type="button" aria-expanded="false"><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span><span class="tx">' + esc(f.q) + '</span><span class="pl"></span></button><div class="fq-a"><div><p>' + esc(f.a) + '</p></div></div></div>'; }
+  function roomBtn(p) { return '<button type="button" data-v="' + (+p.price || 0) + '" data-r="' + esc(p.name) + '">' + esc(p.name) + '<small>$' + (+p.price || 0) + '</small></button>'; }
+
+  function set(id, html) { var e = $(id); if (e) e.innerHTML = html; }
+  function setT(id, txt) { var e = $(id); if (e) e.textContent = txt; }
+  function vis(id, on) { var e = $(id); if (e) e.style.display = on ? '' : 'none'; }
+  function reveal(id) { var e = $(id); if (e && window.__rv) window.__rv(e); }
+  function isClosed(c) { return c.reg.mode === 'closed' || (c.reg.mode === 'auto' && T.dl && Date.now() > T.dl); }
+
+  T.apply = function (cfg) {
+    var c = T.cfg = merge(DEFAULTS, cfg), lab = label(c.trip.depart), dlab = label(c.trip.deadline), p = parts(c.trip.depart);
+    T.live = true; T.dep = stamp(c.trip.depart); T.dl = stamp(c.trip.deadline);
+    var wa = c.contact.wa, tel = c.contact.tel, hs = [c.hotels.mk, c.hotels.md].filter(function (h) { return h.name; });
+    // التواصل
+    ['ctaWa', 'btnWa', 'flWa'].forEach(function (id) { var a = $(id); if (a) { a.href = 'https://wa.me/' + wa; vis(id, !!wa); } });
+    var fa = document.querySelector('#fqMore a'); if (fa) fa.href = 'https://wa.me/' + wa; vis('fqMore', !!wa);
+    var bt = $('btnTel'); if (bt) { bt.href = 'tel:' + tel; vis('btnTel', !!tel); }
+    var nt = $('numTel'); if (nt) { nt.href = 'tel:' + tel; nt.textContent = ' ' + tel + ' '; vis('numTel', !!tel); }
+    // الرحلة
+    setT('tSub', c.trip.tag); setT('tSub2', c.trip.tag); vis('tSub', !!c.trip.tag);
+    vis('tBig', !!p); vis('tCd', !!T.dep);
+    if (p) { setT('tDay', p.d); set('tMon', esc(lab.replace(/^\d+\s*/, '')) + '<br />موعد الانطلاق'); }
+    set('tWel', 'رحلة إيمانية إلى مكة والمدينة' + (p ? '<br />ننتظرك في ' + esc(lab) : ''));
+    set('mq', Array(8).join('عمرة<i>✦</i>مكة المكرمة<i>✦</i>المدينة المنورة<i>✦</i>' + (p ? esc(lab) + '<i>✦</i>' : '')));
+    setT('dlA', c.trip.deadline ? 'آخر موعد للتسجيل: ' + dlab : ''); setT('dlB', c.trip.approval ? 'رقم الموافقة: ' + c.trip.approval : '');
+    vis('dlA', !!c.trip.deadline); vis('dlB', !!c.trip.approval); vis('dlBox', !!(c.trip.deadline || c.trip.approval));
+    // الأقسام
+    var rowsH = hs.filter(function (h) { return h.distBig || h.walk; });
+    set('cfgCmp', rowsH.map(cmpRow).join('')); vis('secCmp', rowsH.length > 0); reveal('cfgCmp');
+    set('cfgNights', c.trip.nights ? esc(nights(c.trip.nights)) + '<br /><span class="ol">بين الحرمين</span>' : ''); vis('cfgNights', !!c.trip.nights);
+    set('cfgHotels', [['mk', c.hotels.mk], ['md', c.hotels.md]].filter(function (x) { return x[1].name; }).map(function (x) { return hotelCard(x[0], x[1]); }).join('')); vis('secHotels', hs.length > 0); reveal('cfgHotels');
+    set('cfgPrices', c.prices.map(function (x) { return ticket(x, c); }).join('')); vis('price', c.prices.length > 0); vis('ctaPrice', c.prices.length > 0); reveal('cfgPrices');
+    set('cfgIncl', c.includes.map(incl).join('')); vis('secIncl', c.includes.length > 0); reveal('cfgIncl');
+    set('cfgFaq', c.faq.map(faqItem).join('')); vis('faq', c.faq.length > 0); if (window.__bindFaq) window.__bindFaq();
+    set('qbRooms', c.prices.map(roomBtn).join('')); if (window.__bookInit) window.__bookInit();
+    if (window.__buildGal) window.__buildGal();
+    // الحجز والتسجيل
+    var closed = isClosed(c), canBook = !!wa && c.prices.length > 0;
+    vis('qb', !closed && canBook);
+    vis('cd2', !closed && !!T.dl); vis('cd2Lbl', !closed && !!T.dl);
+    var cl = $('qbClosed'); if (cl) { vis('qbClosed', closed); setT('qbClosedMsg', c.reg.closedMsg); }
+    var bk = !!(wa || tel || c.trip.deadline || c.trip.approval || closed || canBook);
+    vis('book', bk); vis('navBook', bk);
+    if (window.__tick) window.__tick();
+  };
+
+  function load() { try { return JSON.parse(localStorage.getItem(LS)); } catch (e) { return null; } }
+  function save(o) { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} }
+
+  T.start = function () {
+    var q = new URLSearchParams(location.search), preview = q.get('preview') === '1';
+    if (preview) { // المعاينة المباشرة داخل لوحة التحكم (نفس النطاق فقط)
+      addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.tripCfg) { document.getElementById('welcome').style.display = 'none'; document.body.classList.remove('lock'); T.apply(e.data.tripCfg); } });
+      try { parent.postMessage({ tripReady: 1 }, location.origin); } catch (e) {}
+      return;
+    }
+    var cached = load();
+    if (cached && cached.cfg) T.apply(cached.cfg);
+    try {
+      fetch(API, { method: 'POST', body: JSON.stringify({ action: 'trip_get' }) }).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r || !r.ok || !r.cfg) return;
+        if (cached && cached.v === r.v) return; // لا تغيير
+        save({ v: r.v, cfg: r.cfg }); T.apply(r.cfg);
+      }).catch(function () {});
+    } catch (e) {}
+  };
+  window.TRIP = T;
+})();
