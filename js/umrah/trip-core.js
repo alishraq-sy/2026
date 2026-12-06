@@ -11,7 +11,18 @@
     reg: { mode: 'open', closedMsg: 'التسجيل مغلق حاليًا.' },
     sup: { pre: '', first: '', last: '', text: '', photo: '' },
     hotels: { mk: Object.assign({}, H0, { city: 'مكة المكرمة' }), md: Object.assign({}, H0, { city: 'المدينة المنورة' }) },
-    prices: [], includes: [], faq: []
+    prices: [],
+    includes: [
+      { t: 'النقل البري دمشق ⇄ مكة', d: 'ذهاباً وإياباً' }, { t: 'الفيزا', d: 'تأمينها بالكامل' }, { t: 'إقامة فندقية مميزة', d: 'في مكة والمدينة' },
+      { t: 'أهم المزارات الدينية', d: 'في مكة والمدينة' }, { t: 'باقة هدايا مميزة', d: 'لكل معتمر' }, { t: 'كادر ديني وإداري', d: 'مرافقة طوال الرحلة' }, { t: 'حجز طيران', d: 'متوفر لمن يرغب' }
+    ],
+    faq: [
+      { q: 'كيف يتم الدفع؟', a: 'تفاصيل الدفع وآلية تثبيت الحجز بنأكدها معك مباشرة عبر واتساب عند التسجيل.' },
+      { q: 'ما هي الأوراق المطلوبة؟', a: 'جواز سفر ساري المفعول. الفيزا بتأمّن بالكامل من طرفنا، وبنزوّدك بقائمة الأوراق الكاملة عند الحجز.' },
+      { q: 'ما هي شروط الإلغاء؟', a: 'شروط الإلغاء والاسترداد بتوضّح لك بشكل مكتوب قبل تثبيت الحجز. تواصل معنا وبنشرحها لك بالتفصيل.' },
+      { q: 'هل الطيران مشمول بالسعر؟', a: 'السعر بيشمل النقل البري دمشق ⇄ مكة ذهاباً وإياباً. وحجز الطيران متوفر لمن يرغب بدلاً منه، تواصل معنا لمعرفة التفاصيل.' },
+      { q: 'ما آخر موعد للتسجيل؟', a: 'آخر موعد للتسجيل مكتوب بقسم الحجز. المقاعد محدودة، فيفضّل الحجز بكير.' }
+    ]
   };
   var MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
   var $ = function (i) { return document.getElementById(i); };
@@ -19,6 +30,7 @@
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   function merge(base, over) { // الأعمدة غير الموجودة في over تبقى من الافتراضي؛ والمصفوفات تُستبدل كاملة
     if (over === undefined || over === null) return clone(base);
+    if (Array.isArray(base) && base.length && Array.isArray(over) && !over.length) return clone(base); // القوائم الافتراضية ما بتنحذف كلها
     if (Array.isArray(base) || typeof base !== 'object') return typeof over === typeof base || Array.isArray(base) === Array.isArray(over) ? clone(over) : clone(base);
     var o = {}; Object.keys(base).forEach(function (k) { o[k] = merge(base[k], over[k]); }); return o;
   }
@@ -106,7 +118,7 @@
       return;
     }
     var cached = load();
-    if (cached && cached.cfg) T.apply(cached.cfg);
+    T.apply(cached && cached.cfg ? cached.cfg : {});
     try {
       fetch(API, { method: 'POST', body: JSON.stringify({ action: 'trip_get' }) }).then(function (r) { return r.json(); }).then(function (r) {
         if (!r || !r.ok || !r.cfg) return;
