@@ -42,7 +42,7 @@ header.top input{width:170px}
 #pv iframe{width:100%;height:calc(100vh - 150px);min-height:480px;border:1px solid var(--b);border-radius:14px;background:#000}
 .hist .it{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--b);font-size:.85rem}
 .sw{display:flex;gap:8px;align-items:center}.sw input{width:auto}
-#pvBtn{display:none}@media(max-width:980px){#pvBtn{display:inline-block}}
+#pvClose{display:none;width:100%;margin-bottom:8px}#pvBtn{display:none}@media(max-width:980px){#pvBtn{display:inline-block}#pvClose{display:block}#pv iframe{height:calc(100vh - 140px)}}
 </style>
 </head>
 <body>
@@ -98,7 +98,7 @@ header.top input{width:170px}
   <div class="card hist"><h2>النسخ السابقة</h2><div class="hint">كل حفظ بيسجّل نسخة. الاسترجاع بينشر النسخة القديمة فوراً (بيفيدك لرحلة جديدة بنفس البيانات).</div><div id="hist"></div></div>
   <p class="hint">ملاحظة: عنوان الصفحة ووصف المشاركة (og) ثابتين بالملف ولا يتغيروا من هون. التغييرات بتظهر للزوار خلال دقائق.</p>
 </main>
-<aside id="pv"><iframe id="fr" src="umrah.html?preview=1" title="معاينة"></iframe></aside>
+<aside id="pv"><button class="btn" id="pvClose" type="button">إغلاق المعاينة ✕</button><iframe id="fr" src="umrah.html?preview=1" title="معاينة"></iframe></aside>
 </div>
 </div>
 
@@ -159,8 +159,15 @@ function build(){
   rows('faq',cfg.faq,[{k:'q',l:'السؤال'},{k:'a',l:'الجواب',t:'area'}],'addFaq',{q:'',a:''});
   preview();
 }
-function hist(h){var b=$('hist');b.innerHTML=(h||[]).map(function(x){return '<div class="it"><span>'+esc(x.time)+' · '+esc(x.by)+(x.label?' · <b>'+esc(x.label)+'</b>':'')+'</span><button class="btn s" data-i="'+x.i+'">استرجاع</button></div>'}).join('')||'<p class="hint">لا يوجد نسخ بعد.</p>';
-  b.querySelectorAll('button').forEach(function(bt){bt.onclick=async function(){if(!confirm('نسترجع هالنسخة وننشرها للزوار؟'))return;st('جاري الاسترجاع…');var r=await call('trip_restore',{i:+bt.dataset.i});if(!r.ok)return st(r.error||'فشل','er');cfg=TRIP.merge(TRIP.defaults,r.cfg);build();load(true);st('تم الاسترجاع ونُشر ✅','ok')}})
+function hist(h){var b=$('hist');h=h||[];
+  b.innerHTML=h.map(function(x,k){return '<div class="it"><span>'+esc(x.time)+' · '+esc(x.by)+(x.label?' · <b>'+esc(x.label)+'</b>':'')+(k===0?' <span style="color:var(--ok)">(المنشورة حالياً)</span>':'')+'</span><span>'+(k===0?'':'<button class="btn s" data-i="'+x.i+'" data-a="r">استرجاع</button> <button class="btn d" data-i="'+x.i+'" data-a="d">حذف</button>')+'</span></div>'}).join('')||'<p class="hint">لا يوجد نسخ بعد.</p>';
+  if(h.length>1)b.insertAdjacentHTML('beforeend','<div style="margin-top:10px"><button class="btn d" data-a="all">حذف كل النسخ القديمة</button></div>');
+  b.querySelectorAll('button').forEach(function(bt){bt.onclick=async function(){
+    var a=bt.dataset.a;
+    if(a==='r'){if(!confirm('نسترجع هالنسخة وننشرها للزوار؟'))return;st('جاري الاسترجاع…');var r=await call('trip_restore',{i:+bt.dataset.i});if(!r.ok)return st(r.error||'فشل','er');cfg=TRIP.merge(TRIP.defaults,r.cfg);build();load(true);st('تم الاسترجاع ونُشر ✅','ok');return}
+    if(!confirm(a==='all'?'نحذف كل النسخ القديمة؟ (المنشورة حالياً بتبقى)':'نحذف هالنسخة نهائياً؟'))return;
+    st('جاري الحذف…');var r2=await call('trip_del',a==='all'?{all:true}:{i:+bt.dataset.i});
+    if(!r2.ok)return st(r2.error||'فشل الحذف (حدّث Code.gs وانشره من جديد)','er');await load(true);st('تم الحذف ✅','ok')}})
 }
 async function load(histOnly){
   var r=await call('trip_admin');
@@ -174,6 +181,7 @@ $('save').onclick=async function(){
     cfg=TRIP.merge(TRIP.defaults,r.cfg);build();$('label').value='';await load(true);st('تم الحفظ والنشر ✅','ok')}
   catch(e){st(e.message,'er')}b.disabled=false;
 };
+$('pvClose').onclick=function(){$('pv').classList.remove('show')};
 $('pvBtn').onclick=function(){$('pv').classList.toggle('show');preview()};
 addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.tripReady)preview()});
 $('fr').addEventListener('load',preview);
