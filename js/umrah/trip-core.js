@@ -107,23 +107,31 @@
     if (window.__tick) window.__tick();
   };
 
-  function load() { try { return JSON.parse(localStorage.getItem(LS)); } catch (e) { return null; } }
-  function save(o) { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} }
+  var MKT = window.TRIP_MODE === 'mkt';  // صفحة المسوّق: نفس المحتوى لكن أرقام التواصل من المسوّق
+  var LSK = MKT ? 'ix_mkt_cfg_v1' : LS;
+  function load() { try { return JSON.parse(localStorage.getItem(LSK)); } catch (e) { return null; } }
+  function save(o) { try { localStorage.setItem(LSK, JSON.stringify(o)); } catch (e) {} }
+  function applyAll(cfg, mk) {
+    cfg = merge(DEFAULTS, cfg || {});
+    if (MKT) cfg.contact = { wa: (mk && mk.wa) || '', tel: (mk && mk.tel) || '' };
+    T.apply(cfg);
+  }
+  T.applyAll = applyAll;
 
   T.start = function () {
     var q = new URLSearchParams(location.search), preview = q.get('preview') === '1';
     if (preview) { // المعاينة المباشرة داخل لوحة التحكم (نفس النطاق فقط)
-      addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.tripCfg) { document.getElementById('welcome').style.display = 'none'; document.body.classList.remove('lock'); T.apply(e.data.tripCfg); } });
+      addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.tripCfg) { document.getElementById('welcome').style.display = 'none'; document.body.classList.remove('lock'); applyAll(e.data.tripCfg, e.data.mk); } });
       try { parent.postMessage({ tripReady: 1 }, location.origin); } catch (e) {}
       return;
     }
     var cached = load();
-    T.apply(cached && cached.cfg ? cached.cfg : {});
+    applyAll(cached && cached.cfg ? cached.cfg : {}, cached && cached.mk);
     try {
-      fetch(API, { method: 'POST', body: JSON.stringify({ action: 'trip_get' }) }).then(function (r) { return r.json(); }).then(function (r) {
-        if (!r || !r.ok || !r.cfg) return;
+      fetch(API, { method: 'POST', body: JSON.stringify({ action: MKT ? 'mkt_get' : 'trip_get' }) }).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r || !r.ok) return;
         if (cached && cached.v === r.v) return; // لا تغيير
-        save({ v: r.v, cfg: r.cfg }); T.apply(r.cfg);
+        save({ v: r.v, cfg: r.cfg, mk: r.mk }); applyAll(r.cfg || {}, r.mk);
       }).catch(function () {});
     } catch (e) {}
   };
