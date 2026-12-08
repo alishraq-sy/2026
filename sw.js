@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ishraq-cache-v60';
+const CACHE_NAME = 'ishraq-cache-v62';
 const assetsToCache = [
   './',
   './index.html',
