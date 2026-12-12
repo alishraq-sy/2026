@@ -5,62 +5,40 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>لوحة تحكم صفحة العمرة</title>
-<style>
-:root{--bg:#0f1115;--c:#181b22;--c2:#20242d;--b:#2d333f;--t:#f1ece0;--m:#9aa1ad;--g:#d4a94a;--ok:#4fbf7f;--bad:#e5645a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 "Segoe UI",Tahoma,Arial,sans-serif}
-button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{width:100%;background:var(--c2);border:1px solid var(--b);border-radius:10px;padding:9px 11px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--g)}
-textarea{resize:vertical;min-height:70px}
-label{display:block;font-size:.8rem;color:var(--m);margin:10px 0 4px}
-.btn{background:var(--g);color:#1a1405;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
-.btn.s{background:var(--c2);color:var(--t);border:1px solid var(--b);font-weight:500;padding:6px 12px}
-.btn.d{background:transparent;color:var(--bad);border:1px solid var(--b);padding:6px 10px}
-.btn:disabled{opacity:.5;cursor:wait}
-#login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
-#login h1{font-size:1.2rem}
-header.top{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--b);display:flex;gap:10px;align-items:center;padding:10px 16px;flex-wrap:wrap}
-header.top h1{font-size:1rem;margin:0;flex:1;min-width:140px}
-header.top input{width:170px}
-#st{font-size:.8rem;color:var(--m)}
-#st.ok{color:var(--ok)}#st.er{color:var(--bad)}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16px;max-width:1280px;margin:0 auto}
-@media(max-width:980px){.wrap{grid-template-columns:1fr}#pv{display:none}#pv.show{display:block;position:fixed;inset:60px 0 0 0;z-index:9;background:var(--bg);padding:10px}}
-.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px 16px;margin-bottom:14px}
-.card h2{font-size:1rem;margin:0 0 4px;color:var(--g)}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-@media(max-width:560px){.g2{grid-template-columns:1fr}}
-.row{display:flex;gap:8px;align-items:flex-start;margin-top:8px}.row>.f{flex:1;min-width:0}
-.item{background:var(--c2);border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin-top:8px}
-.ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.ph .p{position:relative;width:96px;height:72px;border-radius:8px;background:#000 center/cover;border:1px solid var(--b)}
-.ph .p button{position:absolute;top:2px;left:2px;background:rgba(0,0,0,.7);border:0;color:#fff;border-radius:6px;cursor:pointer;width:22px;height:22px;line-height:20px}
-.ph .add{width:96px;height:72px;border:1px dashed var(--b);border-radius:8px;display:grid;place-items:center;color:var(--m);cursor:pointer;font-size:.8rem;text-align:center}
-.hint{font-size:.75rem;color:var(--m)}
-#pv{position:sticky;top:64px;align-self:start}
-#pv iframe{width:100%;height:calc(100vh - 150px);min-height:480px;border:1px solid var(--b);border-radius:14px;background:#000}
-.hist .it{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--b);font-size:.85rem}
-.sw{display:flex;gap:8px;align-items:center}.sw input{width:auto}
-#pvClose{display:none;width:100%;margin-bottom:8px}#pvBtn{display:none}@media(max-width:980px){#pvBtn{display:inline-block}#pvClose{display:block}#pv iframe{height:calc(100vh - 140px)}}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="css/dash.css">
+<meta name="theme-color" content="#0b0b0c">
 </head>
-<body>
+<body class="dash">
 <div id="login">
-  <h1>لوحة تحكم صفحة العمرة</h1>
-  <input id="code" type="password" placeholder="كود الإدارة" autocomplete="current-password">
-  <p id="lerr" class="hint" style="color:var(--bad)"></p>
-  <button class="btn" id="go" style="width:100%">دخول</button>
+  <div class="box">
+    <a class="logo" href="./index.html" aria-label="إشراق"><img src="./img/logo.png" alt="إشراق" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='./5b862b4281f64fd884b11984846f0e97.png'}else{this.style.display='none'}"></a>
+    <h1>لوحة صفحة <span style="color:var(--a2)">العمرة</span></h1>
+    <input id="code" type="password" placeholder="كود الإدارة" autocomplete="current-password">
+    <p id="lerr" class="hint"></p>
+    <button class="btn" id="go" style="width:100%">دخول</button>
+  </div>
 </div>
 
 <div id="app" hidden>
-<header class="top">
-  <h1>لوحة صفحة العمرة</h1>
-  <span id="st"></span>
-  <input id="label" placeholder="اسم هالنسخة (مثلاً: رحلة آذار)" maxlength="60">
-  <button class="btn s" id="pvBtn">معاينة</button>
-  <button class="btn" id="save">حفظ ونشر</button>
-</header>
+<header class="ix-top"><div class="ix-wrap in">
+  <a class="logo" href="./index.html" aria-label="إشراق"><img src="./img/logo.png" alt="إشراق" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='./5b862b4281f64fd884b11984846f0e97.png'}else{this.style.display='none'}"></a>
+  <nav class="ix-links" aria-label="التنقل">
+    <a href="./index.html">الرئيسية</a><a class="on" href="./umrah-dash.html">لوحة العمرة</a><a href="./umrah.html">صفحة العمرة</a><a href="./ummrah.html">صفحة المسوّق</a>
+  </nav>
+  <span class="sp"></span>
+  <span class="dock"><button class="btn s" id="pvBtn" type="button"><i class="bi bi-eye"></i> معاينة</button><button class="btn" id="save" type="button">حفظ ونشر</button></span>
+</div></header>
+<span id="st"></span>
+<section class="ix-wrap ix-qhead">
+  <div class="ix-hello">DASHBOARD</div>
+  <h1 class="ix-tag">لوحة صفحة <span class="ol">العمرة</span></h1>
+  <label for="label" style="margin-top:0">اسم هالنسخة (اختياري، مثلاً: رحلة آذار)</label>
+  <input id="label" maxlength="60" style="max-width:420px">
+</section>
 <div class="wrap">
 <main>
   <div class="card"><h2>التواصل</h2>
@@ -125,7 +103,7 @@ header.top input{width:170px}
 var API=TRIP.API,$=function(i){return document.getElementById(i)},CODE='',cfg=null;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 function call(a,o){o=o||{};o.action=a;o.code=CODE;return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()})}
-function st(t,c){var e=$('st');e.textContent=t;e.className=c||''}
+var stT;function st(t,c){var e=$('st');e.textContent=t;e.className=c||'';clearTimeout(stT);if(t)stT=setTimeout(function(){e.textContent=''},c==='er'?7000:3500)}
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function getP(o,p){return p.split('.').reduce(function(a,k){return a&&a[k]},o)}
 function setP(o,p,v){var k=p.split('.'),l=k.pop();k.reduce(function(a,x){return a[x]},o)[l]=v}
