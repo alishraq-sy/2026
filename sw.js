@@ -1,9 +1,17 @@
-const CACHE_NAME = 'ishraq-cache-v64';
+const CACHE_NAME = 'ishraq-cache-v69';
 const assetsToCache = [
   './',
   './index.html',
   './umrah-login.html',
   './umrah.html',
+  './css/landing.css',
+  './css/fx.css',
+  './js/umrah/fx.js',
+  './js/umrah/landing.js',
+  './img/landing/hero.webp',
+  './img/landing/logo.webp',
+  './img/landing/golden-sky.webp',
+  './img/landing/sky-gate.webp',
   './umrah-dash.html',
   './css/dash.css',
   './ummrah.html',

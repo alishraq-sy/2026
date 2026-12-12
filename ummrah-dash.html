@@ -45,6 +45,14 @@
     <label>رقم الواتساب (مع رمز الدولة، بدون + أو مسافات)</label><input id="wa" inputmode="numeric" dir="ltr" placeholder="963912345678">
     <label>رقم الاتصال</label><input id="tel" inputmode="tel" dir="ltr" placeholder="+963912345678">
   </div>
+  <div class="card"><h2>خط الرحلة وشاشة الترحيب</h2>
+    <label class="sw"><input type="checkbox" id="own"> معلومات خاصة بصفحتي (بدونها بتظهر نفس معلومات الحملة)</label>
+    <div id="ownBox" hidden>
+      <div id="journey"></div><button class="btn s" id="addStop" type="button" style="margin-top:8px">+ محطة</button>
+      <label>نص زر الترحيب</label><input id="inBtn" maxlength="30">
+      <label>الدخول التلقائي بعد (ثانية)</label><input id="inSec" type="number" min="3" max="30">
+    </div>
+  </div>
   <div class="card"><h2>رابط صفحتك</h2><div class="lnk" id="lnk"></div>
     <button class="btn s" id="cp" style="margin-top:8px">نسخ الرابط</button></div>
   <p class="hint">التغييرات بتظهر للزوار خلال دقائق.</p>
@@ -59,13 +67,27 @@ var API=TRIP.API,$=function(i){return document.getElementById(i)},CODE='',main=n
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 function call(a,o){o=o||{};o.action=a;o.code=CODE;return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()})}
 var stT;function st(t,c){var e=$('st');e.textContent=t;e.className=c||'';clearTimeout(stT);if(t)stT=setTimeout(function(){e.textContent=''},c==='er'?7000:3500)}
-var pt;function preview(){clearTimeout(pt);pt=setTimeout(function(){try{$('fr').contentWindow.postMessage({tripCfg:main||{},mk:{wa:$('wa').value.replace(/\D/g,''),tel:$('tel').value?'+'+$('tel').value.replace(/\D/g,''):''}},location.origin)}catch(e){}},250)}
+var STOPS=[];
+function extra(){return $('own').checked?{journey:STOPS,intro:{button:$('inBtn').value,seconds:+$('inSec').value||10}}:{journey:[],intro:null}}
+function drawStops(){var box=$('journey');box.innerHTML='';STOPS.forEach(function(it,i){var d=document.createElement('div');d.className='item';
+  d.innerHTML='<label>المدينة</label><input data-f="c"><label>النص</label><input data-f="t"><label>التاريخ</label><input data-f="date" type="date"><div class="row"><button class="btn d" type="button" data-x="del">حذف</button><button class="btn s" type="button" data-x="up">↑</button></div>';
+  d.querySelectorAll('[data-f]').forEach(function(el){var k=el.dataset.f;el.value=it[k]||'';el.oninput=function(){it[k]=el.value;preview()}});
+  d.querySelector('[data-x=del]').onclick=function(){STOPS.splice(i,1);drawStops();preview()};
+  d.querySelector('[data-x=up]').onclick=function(){if(i>0){STOPS.splice(i-1,0,STOPS.splice(i,1)[0]);drawStops();preview()}};
+  box.appendChild(d)})}
+function fill(mk){var c=TRIP.merge(TRIP.defaults,main||{}),own=!!((mk.journey&&mk.journey.length)||mk.intro),i=mk.intro||c.intro;
+  STOPS=JSON.parse(JSON.stringify(mk.journey&&mk.journey.length?mk.journey:c.journey));
+  $('inBtn').value=i.button;$('inSec').value=i.seconds;$('own').checked=own;$('ownBox').hidden=!own;drawStops()}
+$('own').onchange=function(){$('ownBox').hidden=!$('own').checked;preview()};
+$('addStop').onclick=function(){STOPS.push({c:'',t:'الوصول بتاريخ',date:''});drawStops();preview()};
+$('inBtn').oninput=$('inSec').oninput=function(){preview()};
+var pt;function preview(){clearTimeout(pt);pt=setTimeout(function(){try{$('fr').contentWindow.postMessage({tripCfg:main||{},mk:Object.assign({wa:$('wa').value.replace(/\D/g,''),tel:$('tel').value?'+'+$('tel').value.replace(/\D/g,''):''},extra())},location.origin)}catch(e){}},250)}
 ['wa','tel'].forEach(function(i){$(i).oninput=preview});
 $('lnk').textContent=location.origin+'/ummrah.html';
 $('cp').onclick=function(){try{navigator.clipboard.writeText($('lnk').textContent);st('تم نسخ الرابط','ok')}catch(e){}};
 $('save').onclick=async function(){
   var b=$('save');b.disabled=true;st('جاري الحفظ…');
-  try{var r=await call('mkt_save',{name:$('name').value,wa:$('wa').value,tel:$('tel').value});if(!r.ok)throw new Error(r.error||'فشل الحفظ');st('تم الحفظ ✅','ok')}catch(e){st(e.message,'er')}
+  try{var r=await call('mkt_save',Object.assign({name:$('name').value,wa:$('wa').value,tel:$('tel').value},extra()));if(!r.ok)throw new Error(r.error||'فشل الحفظ');if(!r.mk.journey)throw new Error('انحفظت الأرقام، بس خط الرحلة بدو تحديث Code.gs ونشره من جديد');st('تم الحفظ ✅','ok')}catch(e){st(e.message,'er')}
   b.disabled=false};
 $('pvClose').onclick=function(){$('pv').classList.remove('show')};
 $('pvBtn').onclick=function(){$('pv').classList.toggle('show');preview()};
@@ -74,7 +96,7 @@ $('fr').addEventListener('load',preview);
 async function enter(c){CODE=c;$('lerr').textContent='';
   try{var r=await call('mkt_admin');if(!r.ok)throw new Error(r.error||'الكود غير صحيح');
     var g=await fetch(API,{method:'POST',body:JSON.stringify({action:'mkt_get'})}).then(function(x){return x.json()});main=g&&g.cfg;
-    $('name').value=r.mk.name||'';$('wa').value=r.mk.wa||'';$('tel').value=r.mk.tel||'';
+    $('name').value=r.mk.name||'';$('wa').value=r.mk.wa||'';$('tel').value=r.mk.tel||'';fill(r.mk);
     ls('ix_mkt_code',c);$('login').hidden=true;$('app').hidden=false;preview()}
   catch(e){ls('ix_mkt_code',null);$('login').hidden=false;$('lerr').textContent=e.message}}
 $('go').onclick=function(){enter($('code').value.trim())};

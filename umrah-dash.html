@@ -66,6 +66,14 @@
     <label>رسالة الإغلاق</label><input data-p="reg.closedMsg">
   </div>
 
+  <div class="card"><h2>خط الرحلة</h2><div class="hint">محطات الرحلة بالترتيب. اترك التاريخ فاضي إذا ما بدك يظهر.</div><div id="journey"></div><button class="btn s" id="addStop" style="margin-top:8px">+ محطة</button></div>
+  <div class="card"><h2>شاشة الترحيب</h2>
+    <div class="g2">
+      <div><label>نص الزر</label><input data-p="intro.button" maxlength="30"></div>
+      <div><label>الدخول التلقائي بعد (ثانية، من 3 إلى 30)</label><input type="number" min="3" max="30" data-p="intro.seconds" data-num="1"></div>
+    </div>
+  </div>
+
   <div class="card"><h2>شيخ الحملة / المشرف</h2>
     <div class="g2">
       <div><label>الصفة (مثلاً: باشراف المنشد)</label><input data-p="sup.pre"></div>
@@ -136,7 +144,7 @@ function hotel(box,k,h){
 function rows(boxId,list,fields,addBtn,blank,minOne){
   var box=$(boxId);
   function draw(){box.innerHTML='';list.forEach(function(it,i){var d=document.createElement('div');d.className='item';
-    d.innerHTML=fields.map(function(f){return f.t==='area'?'<label>'+f.l+'</label><textarea data-f="'+f.k+'" style="min-height:56px"></textarea>':f.t==='chk'?'<label class="sw"><input type="checkbox" data-f="'+f.k+'"> '+f.l+'</label>':'<label>'+f.l+'</label><input data-f="'+f.k+'"'+(f.t==='num'?' type="number" min="0"':'')+'>'}).join('')+'<div class="row"><button class="btn d" data-x="del">حذف</button><button class="btn s" data-x="up">↑</button><button class="btn s" data-x="dn">↓</button></div>';
+    d.innerHTML=fields.map(function(f){return f.t==='area'?'<label>'+f.l+'</label><textarea data-f="'+f.k+'" style="min-height:56px"></textarea>':f.t==='chk'?'<label class="sw"><input type="checkbox" data-f="'+f.k+'"> '+f.l+'</label>':'<label>'+f.l+'</label><input data-f="'+f.k+'"'+(f.t==='num'?' type="number" min="0"':f.t==='date'?' type="date"':'')+'>'}).join('')+'<div class="row"><button class="btn d" data-x="del">حذف</button><button class="btn s" data-x="up">↑</button><button class="btn s" data-x="dn">↓</button></div>';
     d.querySelectorAll('[data-f]').forEach(function(el){var k=el.dataset.f;if(el.type==='checkbox'){el.checked=!!it[k];el.onchange=function(){list.forEach(function(x){x[k]=false});it[k]=el.checked;draw();preview()}}else{el.value=it[k]==null?'':it[k];el.oninput=function(){it[k]=el.type==='number'?+el.value:el.value;preview()}}});
     d.querySelector('[data-x=del]').onclick=function(){list.splice(i,1);draw();preview()};
     d.querySelector('[data-x=up]').onclick=function(){if(i>0){list.splice(i-1,0,list.splice(i,1)[0]);draw();preview()}};
@@ -151,6 +159,7 @@ function build(){
   (function drawSup(){photos($('ph_sup'),sp,2,function(){if(sp.length>1)sp.splice(0,sp.length-1);if(!sp.length)sp.push(DEF);cfg.sup.photo=sp[0]===DEF?'':sp[0];drawSup();preview()})})();
   $('hk').innerHTML='<h2>فندق مكة المكرمة</h2>';$('hm').innerHTML='<h2>فندق المدينة المنورة</h2>';
   hotel($('hk'),'mk',cfg.hotels.mk);hotel($('hm'),'md',cfg.hotels.md);
+  rows('journey',cfg.journey,[{k:'c',l:'المدينة'},{k:'t',l:'النص'},{k:'date',l:'التاريخ',t:'date'}],'addStop',{c:'',t:'الوصول بتاريخ',date:''});
   rows('prices',cfg.prices,[{k:'name',l:'اسم الغرفة'},{k:'price',l:'السعر $',t:'num'},{k:'feat',l:'مميّز (الأكثر طلباً)',t:'chk'}],'addPrice',{name:'',price:0,feat:false});
   rows('incl',cfg.includes,[{k:'t',l:'العنوان'},{k:'d',l:'الوصف'}],'addIncl',{t:'',d:''});
   rows('faq',cfg.faq,[{k:'q',l:'السؤال'},{k:'a',l:'الجواب',t:'area'}],'addFaq',{q:'',a:''});
@@ -175,6 +184,7 @@ $('save').onclick=async function(){
   var b=$('save');b.disabled=true;st('جاري الحفظ…');
   try{var r=await call('trip_save',{cfg:cfg,label:$('label').value});
     if(!r.ok)throw new Error(r.error||'فشل الحفظ');
+    if(!r.cfg.journey)throw new Error('انحفظ الباقي، بس خط الرحلة وشاشة الترحيب بدهن تحديث Code.gs ونشره من جديد');
     cfg=TRIP.merge(TRIP.defaults,r.cfg);build();$('label').value='';await load(true);st('تم الحفظ والنشر ✅','ok')}
   catch(e){st(e.message,'er')}b.disabled=false;
 };
