@@ -88,6 +88,17 @@ header.top input{width:170px}
     <label>رسالة الإغلاق</label><input data-p="reg.closedMsg">
   </div>
 
+  <div class="card"><h2>شيخ الحملة / المشرف</h2>
+    <div class="g2">
+      <div><label>الصفة (مثلاً: باشراف المنشد)</label><input data-p="sup.pre"></div>
+      <div><label>الاسم الأول</label><input data-p="sup.first"></div>
+      <div><label>اللقب</label><input data-p="sup.last"></div>
+    </div>
+    <label>النص تحت الاسم</label><textarea data-p="sup.text"></textarea>
+    <label>الصورة (ارفع صورة جديدة لتبديلها، أو احذفها للرجوع للصورة الأصلية)</label>
+    <div class="ph" id="ph_sup"></div>
+  </div>
+
   <div class="card" id="hk"><h2>فندق مكة المكرمة</h2></div>
   <div class="card" id="hm"><h2>فندق المدينة المنورة</h2></div>
 
@@ -158,6 +169,8 @@ function rows(boxId,list,fields,addBtn,blank,minOne){
 function build(){
   document.querySelectorAll('[data-p]').forEach(function(el){var v=getP(cfg,el.dataset.p);el.value=el.type==='datetime-local'?toLocal(v):(v==null?'':v);
     el.oninput=el.onchange=function(){var x=el.value;if(el.dataset.num)x=+x;setP(cfg,el.dataset.p,x);preview()}});
+  var DEF='./photo_2026-10-28_17-55-03.jpg',sp=[cfg.sup.photo||DEF];
+  (function drawSup(){photos($('ph_sup'),sp,2,function(){if(sp.length>1)sp.splice(0,sp.length-1);if(!sp.length)sp.push(DEF);cfg.sup.photo=sp[0]===DEF?'':sp[0];drawSup();preview()})})();
   $('hk').innerHTML='<h2>فندق مكة المكرمة</h2>';$('hm').innerHTML='<h2>فندق المدينة المنورة</h2>';
   hotel($('hk'),'mk',cfg.hotels.mk);hotel($('hm'),'md',cfg.hotels.md);
   rows('prices',cfg.prices,[{k:'name',l:'اسم الغرفة'},{k:'price',l:'السعر $',t:'num'},{k:'feat',l:'مميّز (الأكثر طلباً)',t:'chk'}],'addPrice',{name:'',price:0,feat:false});
