@@ -11,6 +11,11 @@
     reg: { mode: 'open', closedMsg: 'التسجيل مغلق حاليًا.' },
     sup: { pre: 'باشراف المنشد', first: 'إبراهيم', last: 'الأمعري', text: 'رحلة إيمانية بصحبة صوت تعرفه، وبصحبة كادر ديني وإداري متكامل يرافقك من دمشق إلى مكة والمدينة.', photo: '' },
     hotels: { mk: Object.assign({}, H0, { city: 'مكة المكرمة' }), md: Object.assign({}, H0, { city: 'المدينة المنورة' }) },
+    journey: [
+      { c: 'دمشق', t: 'الانطلاق بتاريخ', date: '2026-12-19' }, { c: 'مكة المكرمة', t: 'الوصول بتاريخ', date: '2026-12-20' },
+      { c: 'المدينة المنورة', t: 'الوصول بتاريخ', date: '2026-12-28' }, { c: 'دمشق', t: 'العودة إن شاء الله', date: '' }
+    ],
+    intro: { button: 'اضغط للتفاصيل', seconds: 10 },
     prices: [],
     includes: [
       { t: 'النقل البري دمشق ⇄ مكة', d: 'ذهاباً وإياباً' }, { t: 'الفيزا', d: 'تأمينها بالكامل' }, { t: 'إقامة فندقية مميزة', d: 'في مكة والمدينة' },
@@ -54,7 +59,9 @@
     var num = /^[\d.,]+$/.test(String(h.distBig).trim());
     var n = !h.distBig ? '' : num ? '<div class="n">' + esc(h.distBig) + '<small>' + esc(h.distSmall) + '</small></div>'
       : '<div class="n" style="font-size:clamp(2.6rem,11vw,4.2rem)">' + esc(h.distBig) + '<small style="display:block;margin:6px 0 0">' + esc(h.distSmall) + '</small></div>';
-    return '<div class="row rv" style="--w: ' + (+h.barPct || 0) + '%"><p>' + esc([h.city, h.name].filter(Boolean).join(' · ')) + '</p>' + n + '<div class="bar"><i></i></div><p>' + esc(h.walk) + '</p></div>';
+    var md = /المدينة/.test(h.city);
+    return '<div class="row near rv">' + '<p>' + esc([h.city, h.name].filter(Boolean).join(' · ')) + '</p>' + n +
+      '<div class="way"><span class="a">الفندق</span><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13h-6v-6h-4v6z"/></svg><div class="path"></div><div class="go"></div><div class="dot"></div><span class="z">' + (md ? 'المسجد النبوي' : 'الحرم المكي') + '</span>' + (md ? '<svg viewBox="0 0 24 24"><path d="M12 3c4 2.500 6 5 6 8H6c0-3 2-5.500 6-8zM5 13h14v8h-5v-4h-4v4H5z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v3H3zM3 12h18v6l-9 4-9-4z"/></svg>') + '</div><p>' + esc(h.walk) + '</p></div>';
   }
   function ticket(p, c) {
     var route = [c.trip.from, c.trip.to].filter(Boolean).join(' → '), d = slash(c.trip.depart);
@@ -110,6 +117,8 @@
     var bk = !!(wa || tel || c.trip.deadline || c.trip.approval || closed || canBook);
     vis('book', bk); vis('navBook', bk);
     if (window.__tick) window.__tick();
+    if (window.__journey) window.__journey();
+    if (window.__intro) window.__intro();
   };
 
   var MKT = window.TRIP_MODE === 'mkt';  // صفحة المسوّق: نفس المحتوى لكن أرقام التواصل من المسوّق
@@ -118,7 +127,11 @@
   function save(o) { try { localStorage.setItem(LSK, JSON.stringify(o)); } catch (e) {} }
   function applyAll(cfg, mk) {
     cfg = merge(DEFAULTS, cfg || {});
-    if (MKT) cfg.contact = { wa: (mk && mk.wa) || '', tel: (mk && mk.tel) || '' };
+    if (MKT) {
+      cfg.contact = { wa: (mk && mk.wa) || '', tel: (mk && mk.tel) || '' };
+      if (mk && mk.journey && mk.journey.length) cfg.journey = mk.journey;
+      if (mk && mk.intro) cfg.intro = merge(cfg.intro, mk.intro);
+    }
     T.apply(cfg);
   }
   T.applyAll = applyAll;
