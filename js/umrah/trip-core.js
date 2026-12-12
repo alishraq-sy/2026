@@ -9,7 +9,7 @@
     contact: { wa: '', tel: '' },
     trip: { tag: '', depart: '', deadline: '', nights: 0, approval: '', from: '', to: '' },
     reg: { mode: 'open', closedMsg: 'التسجيل مغلق حاليًا.' },
-    sup: { pre: '', first: '', last: '', text: '', photo: '' },
+    sup: { pre: 'باشراف المنشد', first: 'إبراهيم', last: 'الأمعري', text: 'رحلة إيمانية بصحبة صوت تعرفه، وبصحبة كادر ديني وإداري متكامل يرافقك من دمشق إلى مكة والمدينة.', photo: '' },
     hotels: { mk: Object.assign({}, H0, { city: 'مكة المكرمة' }), md: Object.assign({}, H0, { city: 'المدينة المنورة' }) },
     prices: [],
     includes: [
@@ -87,6 +87,11 @@
     set('mq', Array(8).join('عمرة<i>✦</i>مكة المكرمة<i>✦</i>المدينة المنورة<i>✦</i>' + (p ? esc(lab) + '<i>✦</i>' : '')));
     setT('dlA', c.trip.deadline ? 'آخر موعد للتسجيل: ' + dlab : ''); setT('dlB', c.trip.approval ? 'رقم الموافقة: ' + c.trip.approval : '');
     vis('dlA', !!c.trip.deadline); vis('dlB', !!c.trip.approval); vis('dlBox', !!(c.trip.deadline || c.trip.approval));
+    // المشرف (الاسم والنص والصورة من اللوحة، والصورة الفارغة = الصورة الأصلية بالموقع)
+    var sn = [c.sup.first, c.sup.last].filter(Boolean).join(' ');
+    setT('supPre', c.sup.pre); set('supName', esc(c.sup.first) + (c.sup.last ? ' <span class="">' + esc(c.sup.last) + '</span>' : '')); setT('supText', c.sup.text);
+    var im = $('supImg'); if (im) { if (!im.dataset.orig) im.dataset.orig = im.getAttribute('src') || ''; var ph = c.sup.photo || im.dataset.orig; if (ph) { im.src = ph; im.style.display = ''; } else { im.removeAttribute('src'); im.style.display = 'none'; } }
+    vis('supBox', !!(sn || c.sup.text || c.sup.photo || (im && im.dataset.orig)));
     // الأقسام
     var rowsH = hs.filter(function (h) { return h.distBig || h.walk; });
     set('cfgCmp', rowsH.map(cmpRow).join('')); vis('secCmp', rowsH.length > 0); reveal('cfgCmp');
