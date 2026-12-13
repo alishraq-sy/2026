@@ -696,6 +696,7 @@
     </style>
 <link rel="stylesheet" href="css/landing.css" />
 <link rel="stylesheet" href="css/fx.css" />
+<link rel="stylesheet" href="css/videos.css" />
 <style>
 /* شريط التقدّم الذهبي */
 #prog{position:fixed;top:0;right:0;left:0;height:3px;z-index:9998;pointer-events:none}
@@ -814,6 +815,7 @@
       <span class="in-bar"></span>
     </div>
     <button id="sndFab" type="button" aria-label="تشغيل النشيد"><i></i><i></i><i></i></button>
+    <div id="vm" role="dialog" aria-modal="true" aria-label="مشغل الفيديو"><button id="vmClose" type="button" aria-label="إغلاق">✕</button><div id="vmBox"></div></div>
     <div id="bc" role="dialog" aria-modal="true" aria-label="بطاقة طلب الحجز">
       <canvas id="bcCanvas" width="1080" height="1280"></canvas>
       <button id="bcWa" type="button">إرسال الطلب عبر واتساب</button>
@@ -895,8 +897,18 @@
       <div id="jr"><span class="ln"><span id="jrFill"></span></span><span id="jrBus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h12a3 3 0 0 1 3 3v12a2 2 0 0 1-1 1.700V21h-3v-2H7v2H4v-2.300A2 2 0 0 1 3 17V5a3 3 0 0 1 3-3zm-1 4v6h14V6zm2 8.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm10 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z"/></svg></span><ol id="jrList"></ol></div>
     </section>
 
+    <section id="secVideos" hidden>
+      <div class="lab rv">03 · شاهد</div>
+      <h2 class="h rv">شوف <span class="ol">بعينك</span></h2>
+      <div class="vids">
+        <button type="button" class="vc" data-v="tour" hidden><i></i><b>جولة بالرحلة والفنادق</b></button>
+        <button type="button" class="vc" data-v="reviews" hidden><i></i><b>بصوت معتمرينا</b></button>
+      </div>
+      <a class="vbook" href="#book">احجز مقعدك</a>
+    </section>
+
     <section id="secCmp" style="display:none">
-      <div class="lab rv">03 · القرب</div>
+      <div class="lab rv">04 · القرب</div>
       <h2 class="h rv">
         القرب ليس <span class="ol">وعداً</span><br />بل أمتار.
       </h2>
@@ -904,32 +916,32 @@
     </section>
 
     <section id="secHotels" style="display:none">
-      <div class="lab rv ">04 · الإقامة</div>
+      <div class="lab rv ">05 · الإقامة</div>
       <h2 class="h rv" id="cfgNights"></h2>
       <div class="hh" id="cfgHotels"></div>
     </section>
 
     <section id="price" style="display:none">
-      <div class="lab rv">05 · الأسعار</div>
+      <div class="lab rv">06 · الأسعار</div>
       <h2 class="h rv">اختر <span class="ol">غرفتك</span></h2>
       <div class="tk" id="cfgPrices"></div>
     </section>
 
     <section id="secIncl" style="display:none">
-      <div class="lab rv">06 · يشمل السعر</div>
+      <div class="lab rv">07 · يشمل السعر</div>
       <h2 class="h rv">كل شيء <span class="ol">محسوب</span></h2>
       <div class="ls" id="cfgIncl"></div>
     </section>
 
     <section id="faq" style="display:none">
-      <div class="lab rv">07 · الأسئلة</div>
+      <div class="lab rv">08 · الأسئلة</div>
       <h2 class="h rv">أسئلة <span class="ol">شائعة</span></h2>
       <div class="fq rv" id="cfgFaq"></div>
       <p class="fq-more rv" id="fqMore" style="display:none">عندك سؤال تاني؟ <a href="https://wa.me/" target="_blank" rel="noopener">اسألنا على واتساب</a></p>
     </section>
 
     <section class="bk" id="book" style="display:none">
-      <div class="lab rv" style="justify-content: center">08 · الحجز</div>
+      <div class="lab rv" style="justify-content: center">09 · الحجز</div>
       <h2 class="h rv">المقاعد <span class="ol">محدودة</span></h2>
       <div class="dl rv" id="dlBox" style="display:none">
         <span id="dlA"></span
@@ -1254,6 +1266,7 @@ var IMGS = { mk: [], md: [] };
 })();
 </script>
 <script src="js/umrah/landing.js"></script>
+<script src="js/umrah/videos.js"></script>
 <script src="js/umrah/fx.js"></script>
 <script>if(window.TRIP)TRIP.start();</script>
 <script>(function(){var h=document.getElementById("scrollHint");if(!h)return;function f(){h.classList.toggle("off",scrollY>60)}addEventListener("scroll",f,{passive:true});f()})();</script>

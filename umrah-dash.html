@@ -67,6 +67,10 @@
   </div>
 
   <div class="card"><h2>خط الرحلة</h2><div class="hint">محطات الرحلة بالترتيب. اترك التاريخ فاضي إذا ما بدك يظهر.</div><div id="journey"></div><button class="btn s" id="addStop" style="margin-top:8px">+ محطة</button></div>
+  <div class="card"><h2>الفيديوهات</h2><div class="hint">ارفع الفيديو على يوتيوب (غير مدرج) والصق الرابط هون. بينفع كمان رابط درايف مفتوح لأي شخص معه الرابط. الخانة الفاضية بتخفي الفيديو.</div>
+    <label>جولة بالرحلة والفنادق</label><input data-p="videos.tour" dir="ltr" inputmode="url" placeholder="https://youtube.com/shorts/...">
+    <label>آراء المعتمرين</label><input data-p="videos.reviews" dir="ltr" inputmode="url" placeholder="https://youtube.com/shorts/...">
+  </div>
   <div class="card"><h2>شاشة الترحيب</h2>
     <div class="g2">
       <div><label>نص الزر</label><input data-p="intro.button" maxlength="30"></div>
@@ -185,6 +189,7 @@ $('save').onclick=async function(){
   try{var r=await call('trip_save',{cfg:cfg,label:$('label').value});
     if(!r.ok)throw new Error(r.error||'فشل الحفظ');
     if(!r.cfg.journey)throw new Error('انحفظ الباقي، بس خط الرحلة وشاشة الترحيب بدهن تحديث Code.gs ونشره من جديد');
+    if(!r.cfg.videos)throw new Error('انحفظ الباقي، بس الفيديوهات بدها تحديث Code.gs ونشره من جديد');
     cfg=TRIP.merge(TRIP.defaults,r.cfg);build();$('label').value='';await load(true);st('تم الحفظ والنشر ✅','ok')}
   catch(e){st(e.message,'er')}b.disabled=false;
 };

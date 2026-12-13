@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ishraq-cache-v69';
+const CACHE_NAME = 'ishraq-cache-v70';
 const assetsToCache = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const assetsToCache = [
   './umrah.html',
   './css/landing.css',
   './css/fx.css',
+  './css/videos.css',
+  './js/umrah/videos.js',
   './js/umrah/fx.js',
   './js/umrah/landing.js',
   './img/landing/hero.webp',
