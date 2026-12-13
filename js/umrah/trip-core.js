@@ -16,6 +16,7 @@
       { c: 'المدينة المنورة', t: 'الوصول بتاريخ', date: '2026-12-28' }, { c: 'دمشق', t: 'العودة إن شاء الله', date: '' }
     ],
     intro: { button: 'اضغط للتفاصيل', seconds: 10 },
+    videos: { tour: '', reviews: '' },
     prices: [],
     includes: [
       { t: 'النقل البري دمشق ⇄ مكة', d: 'ذهاباً وإياباً' }, { t: 'الفيزا', d: 'تأمينها بالكامل' }, { t: 'إقامة فندقية مميزة', d: 'في مكة والمدينة' },
@@ -118,6 +119,7 @@
     vis('book', bk); vis('navBook', bk);
     if (window.__tick) window.__tick();
     if (window.__journey) window.__journey();
+    if (window.__videos) window.__videos();
     if (window.__intro) window.__intro();
   };
 

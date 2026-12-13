@@ -67,7 +67,7 @@
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } });
   }, { threshold: .6 });
-  ['secJourney', 'secCmp', 'secHotels', 'price', 'secIncl', 'faq', 'book'].forEach(function (id) {
+  ['secJourney', 'secVideos', 'secCmp', 'secHotels', 'price', 'secIncl', 'faq', 'book'].forEach(function (id) {
     var s = document.getElementById(id); if (!s) return;
     var d = document.createElement('div'); d.className = 'orn'; d.innerHTML = star;
     s.insertBefore(d, s.firstChild); io.observe(d);
